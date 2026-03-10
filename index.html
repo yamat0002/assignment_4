@@ -1,0 +1,356 @@
+<!DOCTYPE HTML>
+<html lang="en">
+
+<head>
+    <title>Vis & Society Assignment 4</title>
+    <link rel="stylesheet" href="https://vis-society.github.io/assignments/report.css" />
+</head>
+
+<body>
+    <header>
+        <h1>
+            <small>Assignment 4</small>
+            Persuasive or Deceptive Visualization?
+        </h1>
+
+        <p>
+            <strong>Ayat Abodayeh</strong> — <em>ayat@mit.edu</em>
+        </p>
+    </header>
+
+    <main>
+        <h2>Proposition: "Black civilians face systemic disadvantage at every stage of the NYPD misconduct complaint
+            process — from being disproportionately subjected to force and abuse, to having their complaints dismissed
+            at higher rates — while White civilians receive more favorable treatment through the same system."</h2>
+
+        <section>
+            <h3>Exploratory Data Analysis</h3>
+
+            <p>
+                After a quick look at the dataset and its accompanying dictionary, I did a surface level analysis of the
+                kind of data populating the chart. It was certainly thought provoking to know that there were issues
+                with making this dataset public. The data comes from the <a href="https://www.propublica.org/"
+                    target="_blank">CCRB Complaint Database, made public via ProPublica, July 2020</a>. Each row
+                represents one allegation within a complaint.
+            </p>
+
+            <h4>Step 1: Complainant Ethnicity vs. Officer Ethnicity</h4>
+
+            <p>
+                To start off with a good understanding of the dataset, I wanted to see what the intersection between the
+                ethnicity of the complainant versus the ethnicity of the police officer whom the complaint is about. The
+                reason I wanted to start with this exploration is given the background I have read and learned about
+                with regards to the broader and ongoing theme of police brutality against Black community members in the
+                US.
+            </p>
+            <p>
+                I used a heatmap, where rows represent the ethnicity of the officer (mos_ethnicity), and columns are
+                mapped to the ethnicity of the complainant. I did a distinct count of the complaint IDs through Tableau
+                (since I noticed that complaint IDs can be repeated as more than one officer can be involved in a single
+                complaint). I filtered relationships based on color for the heatmap, where higher color density
+                correlates to higher occurrences. To clean up, I excluded null values for ethnicities. I kept
+                "unknown/refused/other race" to see if they are significant compared to other accounts, since I was
+                considering disincluding them in future steps.
+            </p>
+            <p>
+                As we can see, the highest density of complaints were from Black community members against White police
+                officers, totaling 3,691 complaints. We also notice that most of the complainants are Black, subject to
+                misconduct from police officers, while Hispanic is the second most affected. Hispanic community members
+                are also highly affected by complaints against White police officers.
+            </p>
+
+            <figure>
+                <img src="heatmap_officer_complainant.jpg"
+                    alt="Heatmap of Complainant/Officer Ethnicities Involved in Civilian Complaints Against NYPD Officers" />
+                <figcaption>
+                    Heatmap showing distinct count of Complaint IDs broken down by Complainant Ethnicity vs. Officer
+                    Ethnicity. The view is filtered on Complainant Ethnicity and Mos Ethnicity, keeping American Indian,
+                    Asian, Black, Hispanic, and White. Null values excluded.
+                </figcaption>
+            </figure>
+
+            <h4>Step 2: Disposition Outcomes — A General Overview</h4>
+
+            <p>
+                Another interesting variable is the disposition finding by the CCRB after investigating the complaint.
+                Overall, it can fall under three categories:
+            </p>
+            <p>
+                <strong>Substantiated:</strong> The alleged conduct occurred and it violated the rules. The NYPD can
+                choose to ignore those recommendations and has discretion over what, if any, discipline is imposed.
+                <strong>Exonerated:</strong> The alleged conduct occurred but did not violate the NYPD's rules, which
+                often give officers significant discretion over use of force.
+                <strong>Unsubstantiated:</strong> The CCRB has fully investigated but could not affirmatively conclude
+                both that the conduct occurred and that it broke the rules.
+            </p>
+            <p>
+                I created a diverging bar chart where "substantiated" outcomes are positive and
+                "exonerated/unsubstantiated" are negative, centering on zero, to show which racial groups get more vs.
+                fewer substantiated outcomes. I created a disposition category field that accounts for these values. I
+                excluded null values and removed "race," "refused," and "unknown" since their values were small and did
+                not affect the comparison I was trying to study.
+            </p>
+            <p>
+                I sorted in descending order so that we could see the greatest sum of diverging values for cases
+                unsubstantiated/substantiated on top per ethnicity, and added a clear reference line for 0.
+            </p>
+            <p>
+                As we can see, Black civilians are receiving far more exonerated CCRB outcomes for their complaint cases
+                than substantiated outcomes, which is not the case for Hispanic and White civilians. However, the number
+                of complaints being unsubstantiated is greatest for each race. Without fine-grained calculations, we can
+                note from the diagram that ratios are different, where CCRB processes can go in the favor of White
+                complainants: 777 are substantiated, while ~2k are either unsubstantiated or exonerated. On the other
+                hand, Black complainants are bearing the brunt: ~4k cases are substantiated, while ~12-13k of the
+                complaints are unsubstantiated/exonerated. Hispanic complainants also suffer from a similar trend though
+                on a much smaller scale.
+            </p>
+
+            <figure>
+                <img src="Disposition category by race.jpg"
+                    alt="Disposition Category by Complainant Race — Diverging Bar Chart" />
+                <figcaption>
+                    Sum of Diverging Value for each Complainant Ethnicity (- for unsubstantiated and exonerated, + for
+                    substantiated complaints). Filtered to American Indian, Asian, Black, Hispanic, and White.
+                </figcaption>
+            </figure>
+
+            <h4>Step 3: Disposition Outcomes — Substantiation Severity Level</h4>
+
+            <p>
+                For the next step, I wanted to see what the severity level is for substantiated disposition findings,
+                and how they are distributed across ethnicities of complainants. According to the <a
+                    href="https://www.nyc.gov/site/ccrb/index.page" target="_blank">CCRB website</a>, charges are the
+                most severe, then Command B discipline, then Command A (generally command disciplines are of the same
+                severity level but with B being the most serious), and then the least severe outcome results in
+                formalized training and instructions for the police officers.
+            </p>
+            <p>
+                However, looking at the dataset, there were outcomes that were substantiated but had no recommendations
+                and others where the officer (MOS) was unidentified. Those were included in the categorization. The
+                least severe therefore is "no recommendations" for the police officer. I visualized this using a Sankey
+                diagram in Tableau. I removed other races since these were the only ones that had substantiated
+                outcomes.
+            </p>
+            <p>
+                As we can see, substantiated outcomes for Black civilians are greatest in count where officers are
+                facing charges; however, immediately after that a lot of the complaints end up with formalized
+                training/instructions, which is proportionally and relatively less severe than outcomes for other
+                ethnicities. For White civilians, most of the substantiated disposition outcomes end up in charges.
+            </p>
+
+            <figure>
+                <img src="severity.png"
+                    alt="Sankey Diagram — Severity of Substantiated Complaints Against Officers by Complainant Ethnicity" />
+                <figcaption>
+                    Sankey diagram showing the flow from Complainant Ethnicity to Discipline Label for substantiated
+                    complaints. Severity ranges from Charges (most severe) to Formalized Training/Instructions and No
+                    Recommendations (least severe) (note: it's not labeled at the bottom because Sankey is.. something.).
+                </figcaption>
+            </figure>
+
+            <h4>Step 4: Officer Repeat Offenders</h4>
+
+            <p>
+                I also wanted to see what the distribution of complaints per officer looks like. I created a calculated
+                field for officer complaint count: <code>{ FIXED [unique_mos_id] : COUNTD([complaint_id]) }</code>.
+                Since the raw distribution was hard to read, I grouped the officer complaint counts into bins.
+
+                Keep in mind that mos_id stands for officer ID. The idea behind this is to see how many officers received a single complaint? How many received 2? How many received 3?
+            </p>
+            <p>
+                As we can see, 939 police officers usually received one complaint. What's striking though is that there
+                are 694 police officers that tend to receive 6–10 complaints, which disrupted the linear decrease in the
+                amount of complaints expected to be filed against officers. This is after removing null values.
+            </p>
+
+            <figure>
+                <img src="dis.jpg" alt="Distribution of complaints per officer — grouped histogram" />
+                <figcaption>
+                    Most Officers Have Few Complaints, A Small Group Have Many: How Complaints are Distributed Across
+                    Officers. Distinct count of Unique Mos Id for each Complaint Count Group.
+                </figcaption>
+            </figure>
+        </section>
+
+        <section>
+            <h3>FOR the Proposition</h3>
+
+            <figure>
+                <img src="viz_for.jpg"
+                    alt="The Complaint Pipeline: How NYPD Misconduct Complaints Systematically Fail Black Civilians" />
+                <figcaption>
+                    "The Complaint Pipeline: How NYPD Misconduct Complaints Systematically Fail Black Civilians." This
+                    dashboard compares Black and White civilian complaint outcomes across three dimensions:
+                    substantiation rates ( stacked bars), allegation type profile (diverging chart/ double chart showing
+                    physical force complaints), and repeat offender targeting (lollipop chart showing the percentage of
+                    complaints from officers with 3+ prior complaints). Source: CCRB Complaint Database, made public via
+                    ProPublica, July 2020. Each row represents one allegation within a complaint.
+                </figcaption>
+            </figure>
+
+            <p>
+                Design Decisions and Rationale:
+            </p>
+
+            <ul>
+                <li>
+                    <strong>Using percentages/rates instead of raw counts [Score: +1.5 (earnest)]:</strong>
+                    Raw counts are misleading because Black civilians file far more complaints. Normalizing to rates
+                    gives a fairer comparison. However, it also <em>amplifies</em> visually small absolute differences.
+                    I considered using raw counts, but that would obscure the rate-based disparity I was trying to
+                    highlight. Percentages let me compare apples to apples, even though the visual impact of small
+                    percentage gaps becomes more pronounced.
+                </li>
+                <li>
+                    <strong>Dark background with red accent color [Score: +0.5 (slightly earnest)]:</strong>
+                    This evokes investigative journalism and gravity (like Simon Scarr's <em>Iraq's Bloody Toll</em>
+                    visualization). The red-on-dark primes the reader to associate the data with harm and danger. This
+                    is a framing choice, not deceptive per se, but it's not neutral either. I considered a neutral white
+                    background, but the dark palette felt more fitting for the seriousness of the subject matter and
+                    helped reinforce the urgency of the takeaway.
+                </li>
+                <li>
+                    <strong>stacked bars for substantiation [Score: -0.5 (slightly deceptive)]:</strong>
+                    This encoding maximizes the visual gap between races. If I used grouped bars with absolute counts,
+                    the gap would look smaller. The 100% view is technically valid but strategically chosen. When you
+                    show stacked bars, the sliver differences between Black and White become visually dramatic even if
+                    the absolute percentage difference is modest. I considered grouped bars but settled on stacked since
+                    it better served the persuasive goal.
+                </li>
+                <li>
+                    <strong>Connecting repeat offenders to civilian race [Score: +1 (earnest)]:</strong>
+                    This is a genuine analytical finding — if repeat offenders disproportionately target Black
+                    civilians, that's a real structural pattern. The lollipop chart with the annotation that "59% of
+                    complaints against Black civilians involve officers with 3+ prior complaints" highlights this
+                    effectively. I chose to bin at 3+ to define "repeat offender," which with some research seemed
+                    reasonable as review boards tend to flag officers in that range (however there's not enough standardization of this metric since usually officers don't receive disciplinary consequences and repeat offenses aren't taken on a grave note). I also made the circle sizes larger
+                    on the lollipop chart to emphasize the percentage difference, which is a subtle visual exaggeration
+                    but grounded in real data.
+                </li>
+                <li>
+                    <strong>Framing titles as declarative claims [Score: -1 (deceptive)]:</strong>
+                    Titles like "Systematically Fail" presuppose the conclusion. A neutral title would say "Outcomes by
+                    Race." This is a rhetorical choice that directs interpretation before the reader even looks at the
+                    data. I considered more neutral titles, but the assignment encouraged persuasion, and the
+                    declarative framing was the most effective way to anchor the reader's takeaway. The sub-chart titles
+                    also follow this pattern ("Black Civilians Bear a Disproportionate Share of Physical Force
+                    Complaints"), which compounds the persuasive effect across the dashboard.
+                </li>
+            </ul>
+        </section>
+
+        <section>
+            <h3>AGAINST the Proposition</h3>
+
+            <figure>
+                <img src="viz_against.jpg"
+                    alt="CCRB Review Process: Consistent Standards Across Demographics (Black and White civilians)" />
+                <figcaption>
+                    "CCRB Review Process: Consistent Standards Across Demographics (Black and White civilians)." This
+                    dashboard argues that the CCRB process treats complaints similarly regardless of complainant race.
+                    It includes: grouped bars showing comparable substantiation rates (with an annotation highlighting
+                    "only 2.23%" difference), a box plot of investigation duration showing similar median timelines, and
+                    a dot plot of average discipline severity with confidence intervals. Source: CCRB Complaint
+                    Database, made public via ProPublica, July 2020. Each row represents one allegation within a
+                    complaint.
+                </figcaption>
+            </figure>
+
+            <p>
+                Design Decisions and Rationale:
+            </p>
+
+            <ul>
+                <li>
+                    <strong>Using grouped bars instead of stacked[Score: -1 (deceptive)]:</strong>
+                    Grouped bars with a full 0–100% axis minimize the visual difference between rates. The same data in
+                    a 100% stacked view would make the gap pop. This is technically accurate but strategically chosen to
+                    suppress the disparity. I considered stacked bars, but they would have worked against the persuasive
+                    goal of this counter-visualization. The full-range y-axis further compresses the visible difference.
+                </li>
+                <li>
+                    <strong>Meaningless Reference Line for Average [Score: -0.5 ( slightly deceptive)]:</strong>
+                    I added a reference line for the average substantiation rate across all complaints. This line is
+                    technically useless
+                    because if you look hard enough, averages can be calculated per substantiation category, but would
+                    not make sense to compute across the entire ethnicity for all categories. It doesn't account for
+                    average of substantiation because in that rate it would be
+                    computed for that category only, not for all. But I saw it did give some illusion of similarity so I
+                    kept it.
+                </li>
+                <li>
+                    <strong>White background, blue palette, institutional framing [Score: -0.5 (slightly
+                        deceptive)]:</strong>
+                    The clinical aesthetic signals "objectivity" and "professionalism," making the reader less likely to
+                    question the framing. Contrast this with the dark/red Viz 1 which signals urgency. Both are
+                    rhetorical color choices. The blue palette evokes trust and institutional calm, while the white
+                    background suggests a neutral, data-driven report. This visual language encourages the reader to
+                    accept the findings at face value.
+                </li>
+                <li>
+                    <strong>Showing average severity with confidence intervals [Score: +1 (earnest)]:</strong>
+                    Showing uncertainty is statistically responsible. But I strategically chose this encoding because
+                    overlapping confidence intervals <em>look</em> like "no difference" even though overlapping CIs
+                    don't technically prove equivalence. The dot plot of average discipline severity (1=Instructions,
+                    5=Charges) with CI bars for Black and White complainants shows considerable overlap, visually
+                    suggesting similar treatment. This worked well for the counter-argument.
+                </li>
+                <li>
+                    <strong>Investigation duration as an "equity" metric [Score: -1.5 (deceptive)]:</strong>
+                    Processing time is a weak proxy for fairness. Equal processing time says nothing about whether
+                    outcomes are just. I'm introducing a metric that <em>looks</em> relevant but doesn't address the
+                    core claim. The box plot of "Months for Complaint Resolution" shows similar medians (~18 vs ~11.5
+                    months), which frames the system as procedurally consistent. This was the most deceptive decision —
+                    it shifts the goalposts from outcome equity to process equity.
+                </li>
+                <li>
+                    <strong>Title framing as "Consistent Standards" [Score: -1.5 (deceptive)]:</strong>
+                    The title asserts the conclusion before the reader examines data. "Consistent" is doing heavy
+                    rhetorical work. A neutral title would say "Outcomes by Complainant Ethnicity." The sub-chart titles
+                    reinforce this framing: "Substantiation Rates Are Comparable Across Racial Groups" and "CCRB
+                    Investigates Complaints on Similar Timelines." Together, the titles construct a narrative of
+                    fairness that the data alone doesn't fully support. The annotation "The difference in substantiation
+                    rates between Black and White complainants is only 2.23%" further minimizes the gap.
+                </li>
+
+            </ul>
+        </section>
+
+        <section>
+            <h2>Final Reflection</h2>
+
+            <p>
+                Working through both sides of this proposition was a genuinely eye-opening process. It also filled me
+                with rage because I definitely know this is how so called "neutral" news outlets spread propaganda,
+                under the guise of neutrality, while deceiving the general, naive public on what they are reporting.
+                What I found most surprising, was
+                my ability to use the same dataset to tell two almost opposite stories (even though I am firmly an
+                opponent of the counter-proposition and know with my familiarity with the dataset it's not relevant).
+                This was not through
+                fabrication, but through a series of individually defensible design choices that compound into radically
+                different impressions. The "for" visualization that argues for my original proposition uses dark tones,
+                declarative titles, stacked bars, and
+                repeat-offender analysis to paint a picture of systemic failure. The "against" visualization uses
+                grouped bars,
+                clinical blues, confidence intervals, and an investigation-duration metric to frame the same system as
+                fair and
+                consistent. I was very selective in the type of data I wanted to use to represent the narrative. This
+                tension, between technically valid and rhetorically loaded, is where I think the real ethical
+                challenge lives. I was also thinking about how we could create validation mechanisms of harmful
+                visualizations that make blanket statements on behalf of minoritized communities.
+            </p>
+            <p>
+                I now think of "ethical analysis and visualization" as a practice that's less about following a
+                checklist of dos
+                and don'ts and more about being transparent with your audience about the choices you've made and why.
+                The line
+                between persuasion and deception is blurry. persuasive choices that are made in good faith and
+                that a reader could verify or push back on feel acceptable, while choices that deliberately introduce
+                irrelevant metrics (like investigation duration as a proxy for fairness) cross into deception. But
+                even that boundary is fuzzy.
+            </p>
+        </section>
+    </main>
+</body>
+
+</html>
